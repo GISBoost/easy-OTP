@@ -11,9 +11,7 @@ Companion to GenerateIsochrones (N-1: many points, one time).
 from __future__ import annotations
 
 import csv
-import io
 import json
-import zipfile as _zf
 from pathlib import Path
 
 from qgis.PyQt.QtCore import QCoreApplication, QDate, QDateTime, QSettings, QTime, QVariant
@@ -43,6 +41,7 @@ from qgis.core import (
     QgsWkbTypes,
 )
 
+from ..core.gtfs_calendar import warn_gtfs_date
 from ..core.isochrone_client import IsochroneClient, TRANSIT_MODES
 from ..core.otp_client import OtpClient, OtpClientError
 from ..core.otp_server import (
@@ -478,8 +477,11 @@ class GenerateIsochronesOverTime(QgsProcessingAlgorithm):
                 "No timestamps generated for the given window and interval."
             ))
 
+        date_outside_calendar = False
         if is_transit and gtfs_files:
-            self._warn_gtfs_date(gtfs_files, analysis_qdate, feedback)
+            date_outside_calendar = self._warn_gtfs_date(
+                gtfs_files, analysis_qdate, feedback
+            )
 
         feedback.pushInfo(self.tr(
             "Mode={}, Direction={}, Cutoffs={} min, "
@@ -734,7 +736,18 @@ class GenerateIsochronesOverTime(QgsProcessingAlgorithm):
                 "Done: {} timestamps OK, {} failed, {} polygons written."
             ).format(ok_count, failed_count, ok_polygons))
 
-            if ok_polygons == 0 and ok_count > 0:
+            if (
+                ok_polygons == 0
+                and ok_count == 0
+                and failed_count > 0
+                and date_outside_calendar
+            ):
+                feedback.pushWarning(self.tr(
+                    "No polygons were written. Every TRANSIT request failed because the "
+                    "analysis date is outside the GTFS calendar. OTP does not fall back "
+                    "to a walking isochrone, so the layer stays empty."
+                ))
+            elif ok_polygons == 0 and ok_count > 0:
                 feedback.pushWarning(self.tr(
                     "No polygons were written. OTP returned null geometry for every "
                     "timestamp — this typically means the origin point could not be "
@@ -790,51 +803,9 @@ class GenerateIsochronesOverTime(QgsProcessingAlgorithm):
         ))
         feedback.pushInfo(self.tr("-----------------------------"))
 
-    def _warn_gtfs_date(self, gtfs_files: list, analysis_date, feedback) -> None:
-        date_str = analysis_date.toString("yyyyMMdd")
-        date_int = int(date_str)
-        day_of_week = analysis_date.dayOfWeek()
-        if day_of_week >= 6:
-            day_name = "Saturday" if day_of_week == 6 else "Sunday"
-            feedback.pushWarning(self.tr(
-                "ANALYSIS_DATE is a {} ({}). Weekend transit "
-                "schedules may differ significantly from weekday analyses."
-            ).format(day_name, date_str))
-        for gtfs_path in gtfs_files:
-            try:
-                with _zf.ZipFile(str(gtfs_path)) as z:
-                    cal_name = next(
-                        (n for n in z.namelist() if n.split("/")[-1] == "calendar.txt"),
-                        None,
-                    )
-                    if cal_name is None:
-                        feedback.pushWarning(self.tr(
-                            "No calendar.txt in {} — cannot validate "
-                            "analysis date against GTFS service range."
-                        ).format(gtfs_path.name))
-                        continue
-                    with z.open(cal_name) as raw:
-                        reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig"))
-                        active = 0
-                        for row in reader:
-                            try:
-                                if int(row["start_date"]) <= date_int <= int(row["end_date"]):
-                                    active += 1
-                            except (KeyError, ValueError, TypeError):
-                                pass
-                if active == 0:
-                    feedback.pushWarning(self.tr(
-                        "{}: no services active on {}. "
-                        "OTP may return all-unreachable isochrones for this date."
-                    ).format(gtfs_path.name, date_str))
-                else:
-                    feedback.pushInfo(self.tr(
-                        "{}: {} service(s) active on {}."
-                    ).format(gtfs_path.name, active, date_str))
-            except Exception as exc:  # noqa: BLE001
-                feedback.pushWarning(self.tr(
-                    "Could not read {} for date validation: {}"
-                ).format(gtfs_path.name, exc))
+    def _warn_gtfs_date(self, gtfs_files: list, analysis_date, feedback) -> bool:
+        """Warn if analysis_date is outside the GTFS calendar. Does not raise."""
+        return warn_gtfs_date(gtfs_files, analysis_date, feedback, self.tr)
 
     def _require_file(
         self, parameters, context, key: str, label: str, fix_hint: str = ""

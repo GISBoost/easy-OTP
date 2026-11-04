@@ -742,24 +742,24 @@ hasTransit = {has_transit}; transitServiceStarts = {_epoch_to_iso(transit_starts
             <translation>  Łącznie: {total} komórek</translation>
         </message>
         <message>
-            <source>ANALYSIS_DATE is a {day_name} ({date_str}). Weekend transit schedules may differ significantly from weekday analyses.</source>
-            <translation>DATA_ANALIZY to {day_name} ({date_str}). Rozkłady jazdy weekendowe mogą znacznie różnić się od analiz dni powszednich.</translation>
+            <source>ANALYSIS_DATE is a {0} ({1}). Weekend transit schedules may differ significantly from weekday analyses.</source>
+            <translation>DATA_ANALIZY to {0} ({1}). Rozkłady jazdy weekendowe mogą znacznie różnić się od analiz dni roboczych.</translation>
         </message>
         <message>
-            <source>No calendar.txt in {gtfs_path.name} — cannot validate analysis date against GTFS service range.</source>
-            <translation>Brak pliku calendar.txt w {gtfs_path.name} — nie można zweryfikować daty analizy względem zakresu usługi GTFS.</translation>
+            <source>No calendar.txt in {0} - cannot validate analysis date.</source>
+            <translation>Brak pliku calendar.txt w {0} - nie można sprawdzić daty analizy względem kalendarza GTFS.</translation>
         </message>
         <message>
-            <source>{gtfs_path.name}: no services active on {date_str}. OTP may return all-unreachable surfaces for this date.</source>
-            <translation>{gtfs_path.name}: żadne usługi aktywne na {date_str}. OTP może zwrócić wszystkie niedostępne powierzchnie dla tej daty.</translation>
+            <source>{0}: {1} is outside the GTFS calendar ({2}). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} jest poza kalendarzem GTFS ({2}). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
         <message>
-            <source>{gtfs_path.name}: {active} service(s) active on {date_str}.</source>
-            <translation>{gtfs_path.name}: {active} usługa(i) aktywna(e) na {date_str}.</translation>
+            <source>{0}: {1} service(s) active on {2}.</source>
+            <translation>{0}: {1} usługa(i) aktywne w dniu {2}.</translation>
         </message>
         <message>
-            <source>Could not read {gtfs_path.name} for date validation: {exc}</source>
-            <translation>Nie można odczytać {gtfs_path.name} w celu walidacji daty: {exc}</translation>
+            <source>Could not read {0} for date validation: {1}</source>
+            <translation>Nie udało się odczytać {0} do walidacji daty: {1}</translation>
         </message>
         <message>
             <source>{label} is required (parameter {key}).</source>
@@ -768,6 +768,16 @@ hasTransit = {has_transit}; transitServiceStarts = {_epoch_to_iso(transit_starts
         <message>
             <source>{label} not found at: {path} (parameter {key}).</source>
             <translation>{label} nie znaleziono pod adresem: {path} (parametr {key}).</translation>
+        </message>
+
+        <message>
+            <source>{0}: {1} falls in a gap in the GTFS calendar (windows span {2}, but no service covers this date). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} wpada w lukę kalendarza GTFS (okna obejmują {2}, ale żadna usługa nie obejmuje tej daty). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>{0}: no services cover {1}. TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: żadna usługa nie obejmuje {1}. W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
     </context>
     <context>
@@ -1665,24 +1675,24 @@ Wymaga podanego przez użytkownika Java 8 i otp-1.5.0-shaded.jar.</translation>
             <translation>-----------------------------</translation>
         </message>
         <message>
-            <source>ANALYSIS_DATE is a {day_name} ({date_str}). Weekend transit schedules may differ significantly from weekday analyses.</source>
-            <translation>DATA ANALIZY to {day_name} ({date_str}). Rozkłady jazdy weekendowe mogą znacznie różnić się od analiz dni roboczych.</translation>
+            <source>ANALYSIS_DATE is a {0} ({1}). Weekend transit schedules may differ significantly from weekday analyses.</source>
+            <translation>DATA_ANALIZY to {0} ({1}). Rozkłady jazdy weekendowe mogą znacznie różnić się od analiz dni roboczych.</translation>
         </message>
         <message>
-            <source>No calendar.txt in {gtfs_path.name} — cannot validate analysis date against GTFS service range.</source>
-            <translation>Brak pliku calendar.txt w {gtfs_path.name} — niemożliwa walidacja daty analizy względem zakresu usługi GTFS.</translation>
+            <source>No calendar.txt in {0} - cannot validate analysis date.</source>
+            <translation>Brak pliku calendar.txt w {0} - nie można sprawdzić daty analizy względem kalendarza GTFS.</translation>
         </message>
         <message>
-            <source>{gtfs_path.name}: no services active on {date_str}. OTP may return all-unreachable isochrones for this date.</source>
-            <translation>{gtfs_path.name}: brak usług aktywnych w dniu {date_str}. OTP może zwrócić izochrone całkowicie niedostępne dla tej daty.</translation>
+            <source>{0}: {1} is outside the GTFS calendar ({2}). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} jest poza kalendarzem GTFS ({2}). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
         <message>
-            <source>{gtfs_path.name}: {active} service(s) active on {date_str}.</source>
-            <translation>{gtfs_path.name}: {active} usługa(i) aktywna(e) na {date_str}.</translation>
+            <source>{0}: {1} service(s) active on {2}.</source>
+            <translation>{0}: {1} usługa(i) aktywne w dniu {2}.</translation>
         </message>
         <message>
-            <source>Could not read {gtfs_path.name} for date validation: {exc}</source>
-            <translation>Nie można odczytać {gtfs_path.name} w celu walidacji daty: {exc}</translation>
+            <source>Could not read {0} for date validation: {1}</source>
+            <translation>Nie udało się odczytać {0} do walidacji daty: {1}</translation>
         </message>
         <message>
             <source>{label} is required (parameter {key}).</source>
@@ -1691,6 +1701,21 @@ Wymaga podanego przez użytkownika Java 8 i otp-1.5.0-shaded.jar.</translation>
         <message>
             <source>{label} not found at: {path} (parameter {key}).</source>
             <translation>{label} nie znaleziono pod adresem: {path} (parametr {key}).</translation>
+        </message>
+
+        <message>
+            <source>{0}: {1} falls in a gap in the GTFS calendar (windows span {2}, but no service covers this date). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} wpada w lukę kalendarza GTFS (okna obejmują {2}, ale żadna usługa nie obejmuje tej daty). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>{0}: no services cover {1}. TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: żadna usługa nie obejmuje {1}. W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>No polygons were written. Every TRANSIT request failed because the analysis date is outside the GTFS calendar. OTP does not fall back to a walking isochrone, so the layer stays empty.</source>
+            <translation>Nie zapisano żadnych wielokątów. Wszystkie zapytania TRANSIT nie powiodły się, bo data analizy jest poza kalendarzem GTFS. OTP nie przechodzi na izochronę pieszą, więc warstwa zostaje pusta.</translation>
         </message>
     </context>
     <context>
@@ -1984,24 +2009,24 @@ Uzupełnienie do 'Generate isochrones' (N-1: wiele punktów, jeden czas).</trans
             <translation>-----------------------------</translation>
         </message>
         <message>
-            <source>ANALYSIS_DATE is a {} ({}). Weekend transit schedules may differ significantly from weekday analyses.</source>
-            <translation>DATA_ANALIZY to {} ({}). Rozkłady jazdy weekendowe mogą znacznie różnić się od analiz dni roboczych.</translation>
+            <source>ANALYSIS_DATE is a {0} ({1}). Weekend transit schedules may differ significantly from weekday analyses.</source>
+            <translation>DATA_ANALIZY to {0} ({1}). Rozkłady jazdy weekendowe mogą znacznie różnić się od analiz dni roboczych.</translation>
         </message>
         <message>
-            <source>No calendar.txt in {} — cannot validate analysis date against GTFS service range.</source>
-            <translation>Brak pliku calendar.txt w {} — niemożliwa walidacja daty analizy względem zakresu usługi GTFS.</translation>
+            <source>No calendar.txt in {0} - cannot validate analysis date.</source>
+            <translation>Brak pliku calendar.txt w {0} - nie można sprawdzić daty analizy względem kalendarza GTFS.</translation>
         </message>
         <message>
-            <source>{}: no services active on {}. OTP may return all-unreachable isochrones for this date.</source>
-            <translation>{}: brak usług aktywnych w {}. OTP może zwrócić izochrony całkowicie niedostępne dla tej daty.</translation>
+            <source>{0}: {1} is outside the GTFS calendar ({2}). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} jest poza kalendarzem GTFS ({2}). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
         <message>
-            <source>{}: {} service(s) active on {}.</source>
-            <translation>{}: {} usługa(i) aktywne w {}.</translation>
+            <source>{0}: {1} service(s) active on {2}.</source>
+            <translation>{0}: {1} usługa(i) aktywne w dniu {2}.</translation>
         </message>
         <message>
-            <source>Could not read {} for date validation: {}</source>
-            <translation>Nie udało się odczytać {} do walidacji daty: {}</translation>
+            <source>Could not read {0} for date validation: {1}</source>
+            <translation>Nie udało się odczytać {0} do walidacji daty: {1}</translation>
         </message>
         <message>
             <source>{} is required (parameter {}).</source>
@@ -2010,6 +2035,21 @@ Uzupełnienie do 'Generate isochrones' (N-1: wiele punktów, jeden czas).</trans
         <message>
             <source>{} not found at: {} (parameter {}).</source>
             <translation>{} nie znaleziono pod adresem: {} (parametr {}).</translation>
+        </message>
+
+        <message>
+            <source>{0}: {1} falls in a gap in the GTFS calendar (windows span {2}, but no service covers this date). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} wpada w lukę kalendarza GTFS (okna obejmują {2}, ale żadna usługa nie obejmuje tej daty). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>{0}: no services cover {1}. TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: żadna usługa nie obejmuje {1}. W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>No polygons were written. Every TRANSIT request failed because the analysis date is outside the GTFS calendar. OTP does not fall back to a walking isochrone, so the layer stays empty.</source>
+            <translation>Nie zapisano żadnych wielokątów. Wszystkie zapytania TRANSIT nie powiodły się, bo data analizy jest poza kalendarzem GTFS. OTP nie przechodzi na izochronę pieszą, więc warstwa zostaje pusta.</translation>
         </message>
     </context>
     <context>
@@ -2534,19 +2574,19 @@ Wyświetlano ostrzeżenie miękkie, gdy podano więcej niż {0} punktów pośred
         </message>
         <message>
             <source>No calendar.txt in {0} - cannot validate analysis date.</source>
-            <translation>Brak pliku calendar.txt w {0} - nie można zweryfikować daty analizy.</translation>
+            <translation>Brak pliku calendar.txt w {0} - nie można sprawdzić daty analizy względem kalendarza GTFS.</translation>
         </message>
         <message>
-            <source>{0}: no services active on {1}. OTP may return all-unreachable results.</source>
-            <translation>{0}: brak usług aktywnych w {1}. OTP może zwrócić wyniki całkowicie niedostępne.</translation>
+            <source>{0}: {1} is outside the GTFS calendar ({2}). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} jest poza kalendarzem GTFS ({2}). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
         <message>
             <source>{0}: {1} service(s) active on {2}.</source>
-            <translation>{0}: {1} usługa(y) aktywna(e) w {2}.</translation>
+            <translation>{0}: {1} usługa(i) aktywne w dniu {2}.</translation>
         </message>
         <message>
             <source>Could not read {0} for date validation: {1}</source>
-            <translation>Nie można odczytać {0} do walidacji daty: {1}</translation>
+            <translation>Nie udało się odczytać {0} do walidacji daty: {1}</translation>
         </message>
         <message>
             <source>{0} is required (parameter {1}).</source>
@@ -2555,6 +2595,16 @@ Wyświetlano ostrzeżenie miękkie, gdy podano więcej niż {0} punktów pośred
         <message>
             <source>{0} not found at: {1} (parameter {2}).</source>
             <translation>{0} nie znaleziono pod adresem: {1} (parametr {2}).</translation>
+        </message>
+
+        <message>
+            <source>{0}: {1} falls in a gap in the GTFS calendar (windows span {2}, but no service covers this date). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} wpada w lukę kalendarza GTFS (okna obejmują {2}, ale żadna usługa nie obejmuje tej daty). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>{0}: no services cover {1}. TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: żadna usługa nie obejmuje {1}. W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
     </context>
     <context>
@@ -2831,19 +2881,29 @@ Główny mechanizm 404: podniesienie MAX_WALK_DISTANCE (np. do 1500-9999) w celu
         </message>
         <message>
             <source>No calendar.txt in {0} - cannot validate analysis date.</source>
-            <translation>Brak pliku calendar.txt w {0} - niemożliwa walidacja daty analizy.</translation>
+            <translation>Brak pliku calendar.txt w {0} - nie można sprawdzić daty analizy względem kalendarza GTFS.</translation>
         </message>
         <message>
-            <source>{0}: no services active on {1}. OTP may return all-unreachable results.</source>
-            <translation>{0}: żadne usługi nieaktywne w dniu {1}. OTP może zwrócić wyniki całkowicie niedostępne.</translation>
+            <source>{0}: {1} is outside the GTFS calendar ({2}). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} jest poza kalendarzem GTFS ({2}). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
         <message>
             <source>{0}: {1} service(s) active on {2}.</source>
-            <translation>{0}: {1} usługa(s) aktywna(ych) w dniu {2}.</translation>
+            <translation>{0}: {1} usługa(i) aktywne w dniu {2}.</translation>
         </message>
         <message>
             <source>Could not read {0} for date validation: {1}</source>
-            <translation>Nie można odczytać {0} do walidacji daty: {1}</translation>
+            <translation>Nie udało się odczytać {0} do walidacji daty: {1}</translation>
+        </message>
+
+        <message>
+            <source>{0}: {1} falls in a gap in the GTFS calendar (windows span {2}, but no service covers this date). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} wpada w lukę kalendarza GTFS (okna obejmują {2}, ale żadna usługa nie obejmuje tej daty). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>{0}: no services cover {1}. TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: żadna usługa nie obejmuje {1}. W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
     </context>
     <context>
@@ -3995,24 +4055,24 @@ Początkowy błąd: {err_text}</translation>
             <translation>-----------------------------</translation>
         </message>
         <message>
-            <source>ANALYSIS_DATE is a {day_name} ({date_str}). Weekend transit schedules may differ significantly from weekday analyses.</source>
-            <translation>DATA ANALIZY to {day_name} ({date_str}). Rozkłady jazdy weekendowe mogą znacznie różnić się od analiz dni powszednich.</translation>
+            <source>ANALYSIS_DATE is a {0} ({1}). Weekend transit schedules may differ significantly from weekday analyses.</source>
+            <translation>DATA_ANALIZY to {0} ({1}). Rozkłady jazdy weekendowe mogą znacznie różnić się od analiz dni roboczych.</translation>
         </message>
         <message>
-            <source>No calendar.txt in {gtfs_path.name} — cannot validate analysis date against GTFS service range.</source>
-            <translation>Brak pliku calendar.txt w {gtfs_path.name} — niemożliwa walidacja daty analizy względem zakresu usług GTFS.</translation>
+            <source>No calendar.txt in {0} - cannot validate analysis date.</source>
+            <translation>Brak pliku calendar.txt w {0} - nie można sprawdzić daty analizy względem kalendarza GTFS.</translation>
         </message>
         <message>
-            <source>{gtfs_path.name}: no services active on {date_str}. OTP may return all-unreachable surfaces for this date.</source>
-            <translation>{gtfs_path.name}: brak aktywnych usług w dniu {date_str}. OTP może zwrócić wszystkie niedostępne powierzchnie dla tej daty.</translation>
+            <source>{0}: {1} is outside the GTFS calendar ({2}). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} jest poza kalendarzem GTFS ({2}). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
         <message>
-            <source>{gtfs_path.name}: {active} service(s) active on {date_str}.</source>
-            <translation>{gtfs_path.name}: {active} usługa(i) aktywne w dniu {date_str}.</translation>
+            <source>{0}: {1} service(s) active on {2}.</source>
+            <translation>{0}: {1} usługa(i) aktywne w dniu {2}.</translation>
         </message>
         <message>
-            <source>Could not read {gtfs_path.name} for date validation: {exc}</source>
-            <translation>Nie można odczytać {gtfs_path.name} w celu walidacji daty: {exc}</translation>
+            <source>Could not read {0} for date validation: {1}</source>
+            <translation>Nie udało się odczytać {0} do walidacji daty: {1}</translation>
         </message>
         <message>
             <source>{label} is required (parameter {key}).</source>
@@ -4025,6 +4085,16 @@ Początkowy błąd: {err_text}</translation>
         <message>
             <source>Origin point (analysis metadata)</source>
             <translation>Punkt początkowy (metadane analizy)</translation>
+        </message>
+
+        <message>
+            <source>{0}: {1} falls in a gap in the GTFS calendar (windows span {2}, but no service covers this date). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} wpada w lukę kalendarza GTFS (okna obejmują {2}, ale żadna usługa nie obejmuje tej daty). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>{0}: no services cover {1}. TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: żadna usługa nie obejmuje {1}. W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
     </context>
     <context>
@@ -4311,19 +4381,29 @@ Złożoność: N×M zapytań. Powiadomienie jest wyświetlane nad {0} parami; dl
         </message>
         <message>
             <source>No calendar.txt in {0} - cannot validate analysis date.</source>
-            <translation>Brak pliku calendar.txt w {0} - niemożliwa walidacja daty analizy.</translation>
+            <translation>Brak pliku calendar.txt w {0} - nie można sprawdzić daty analizy względem kalendarza GTFS.</translation>
         </message>
         <message>
-            <source>{0}: no services active on {1}. OTP may return all-unreachable results.</source>
-            <translation>{0}: brak usług aktywnych w dniu {1}. OTP może zwrócić wyniki wszystkich niedostępnych.</translation>
+            <source>{0}: {1} is outside the GTFS calendar ({2}). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} jest poza kalendarzem GTFS ({2}). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
         <message>
             <source>{0}: {1} service(s) active on {2}.</source>
-            <translation>{0}: {1} usługa(y) aktywna(e) w dniu {2}.</translation>
+            <translation>{0}: {1} usługa(i) aktywne w dniu {2}.</translation>
         </message>
         <message>
             <source>Could not read {0} for date validation: {1}</source>
             <translation>Nie udało się odczytać {0} do walidacji daty: {1}</translation>
+        </message>
+
+        <message>
+            <source>{0}: {1} falls in a gap in the GTFS calendar (windows span {2}, but no service covers this date). TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: {1} wpada w lukę kalendarza GTFS (okna obejmują {2}, ale żadna usługa nie obejmuje tej daty). W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
+        </message>
+
+        <message>
+            <source>{0}: no services cover {1}. TRANSIT mode does not fall back to walking, so OTP rejects the request and the output stays empty.</source>
+            <translation>{0}: żadna usługa nie obejmuje {1}. W trybie TRANSIT nie będzie wyniku pieszego, OTP odrzuca zapytanie i wynik zostaje pusty.</translation>
         </message>
     </context>
     <context>

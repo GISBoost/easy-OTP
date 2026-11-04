@@ -30,6 +30,7 @@ from qgis.core import (
     QgsWkbTypes,
 )
 
+from ..core.gtfs_calendar import warn_gtfs_date
 from ..core.otp_client import OtpClient, OtpClientError
 from ..core.otp_server import (
     OtpServer,
@@ -927,63 +928,9 @@ class RunTemporalAccessibility(QgsProcessingAlgorithm):
         feedback.pushInfo(self.tr("-----------------------------"))
         return router_bbox
 
-    def _warn_gtfs_date(self, gtfs_files: list, analysis_date, feedback) -> None:
-        """Warn if analysis_date is outside GTFS service range or falls on a weekend.
-
-        Uses stdlib zipfile + csv — no pip install required.
-        Logs a warning (not an exception) so the pipeline still continues.
-        analysis_date is a QDate.
-        """
-        import csv
-        import io
-        import zipfile as _zf
-
-        date_str = analysis_date.toString("yyyyMMdd")  # YYYYMMDD as in GTFS
-        date_int = int(date_str)
-        day_of_week = analysis_date.dayOfWeek()  # 1=Mon … 7=Sun (Qt convention)
-
-        if day_of_week >= 6:
-            day_name = "Saturday" if day_of_week == 6 else "Sunday"
-            feedback.pushWarning(self.tr(
-                f"ANALYSIS_DATE is a {day_name} ({date_str}). Weekend transit "
-                "schedules may differ significantly from weekday analyses."
-            ))
-
-        for gtfs_path in gtfs_files:
-            try:
-                with _zf.ZipFile(str(gtfs_path)) as z:
-                    cal_name = next(
-                        (n for n in z.namelist() if n.split("/")[-1] == "calendar.txt"),
-                        None,
-                    )
-                    if cal_name is None:
-                        feedback.pushWarning(self.tr(
-                            f"No calendar.txt in {gtfs_path.name} — cannot validate "
-                            "analysis date against GTFS service range."
-                        ))
-                        continue
-                    with z.open(cal_name) as raw:
-                        reader = csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig"))
-                        active = 0
-                        for row in reader:
-                            try:
-                                if int(row["start_date"]) <= date_int <= int(row["end_date"]):
-                                    active += 1
-                            except (KeyError, ValueError, TypeError):
-                                pass
-                if active == 0:
-                    feedback.pushWarning(self.tr(
-                        f"{gtfs_path.name}: no services active on {date_str}. "
-                        "OTP may return all-unreachable surfaces for this date."
-                    ))
-                else:
-                    feedback.pushInfo(self.tr(
-                        f"{gtfs_path.name}: {active} service(s) active on {date_str}."
-                    ))
-            except Exception as exc:  # noqa: BLE001
-                feedback.pushWarning(self.tr(
-                    f"Could not read {gtfs_path.name} for date validation: {exc}"
-                ))
+    def _warn_gtfs_date(self, gtfs_files: list, analysis_date, feedback) -> bool:
+        """Warn if analysis_date is outside the GTFS calendar. Does not raise."""
+        return warn_gtfs_date(gtfs_files, analysis_date, feedback, self.tr)
 
     def _require_file(
         self, parameters, context, key: str, label: str, fix_hint: str = ""

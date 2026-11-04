@@ -38,6 +38,7 @@ from qgis.core import (
     QgsWkbTypes,
 )
 
+from ..core.gtfs_calendar import warn_gtfs_date
 from ..core.otp_client import OtpClient, OtpClientError
 from ..core.otp_server import (
     OtpServer,
@@ -666,67 +667,9 @@ class RouteViaPoints(QgsProcessingAlgorithm):
     # Private helpers
     # ------------------------------------------------------------------
 
-    def _warn_gtfs_date(self, gtfs_files: list, analysis_date, feedback) -> None:
-        """Warn if analysis_date is outside GTFS service range or is a weekend."""
-        import csv as _csv
-        import io
-        import zipfile as _zf
-
-        date_str = analysis_date.toString("yyyyMMdd")
-        date_int = int(date_str)
-        day_of_week = analysis_date.dayOfWeek()
-
-        if day_of_week >= 6:
-            day_name = "Saturday" if day_of_week == 6 else "Sunday"
-            feedback.pushWarning(
-                self.tr(
-                    "ANALYSIS_DATE is a {0} ({1}). Weekend transit schedules may differ "
-                    "significantly from weekday analyses."
-                ).format(day_name, date_str)
-            )
-
-        for gtfs_path in gtfs_files:
-            try:
-                with _zf.ZipFile(str(gtfs_path)) as z:
-                    cal_name = next(
-                        (n for n in z.namelist() if n.split("/")[-1] == "calendar.txt"),
-                        None,
-                    )
-                    if cal_name is None:
-                        feedback.pushWarning(
-                            self.tr(
-                                "No calendar.txt in {0} - cannot validate analysis date."
-                            ).format(gtfs_path.name)
-                        )
-                        continue
-                    with z.open(cal_name) as raw:
-                        reader = _csv.DictReader(io.TextIOWrapper(raw, encoding="utf-8-sig"))
-                        active = 0
-                        for row in reader:
-                            try:
-                                if int(row["start_date"]) <= date_int <= int(row["end_date"]):
-                                    active += 1
-                            except (KeyError, ValueError, TypeError):
-                                pass
-                if active == 0:
-                    feedback.pushWarning(
-                        self.tr(
-                            "{0}: no services active on {1}. OTP may return all-unreachable "
-                            "results."
-                        ).format(gtfs_path.name, date_str)
-                    )
-                else:
-                    feedback.pushInfo(
-                        self.tr("{0}: {1} service(s) active on {2}.").format(
-                            gtfs_path.name, active, date_str
-                        )
-                    )
-            except Exception as exc:  # noqa: BLE001
-                feedback.pushWarning(
-                    self.tr("Could not read {0} for date validation: {1}").format(
-                        gtfs_path.name, exc
-                    )
-                )
+    def _warn_gtfs_date(self, gtfs_files: list, analysis_date, feedback) -> bool:
+        """Warn if analysis_date is outside the GTFS calendar. Does not raise."""
+        return warn_gtfs_date(gtfs_files, analysis_date, feedback, self.tr)
 
     def _add_advanced(self, param) -> None:
         param.setFlags(param.flags() | QgsProcessingParameterDefinition.FlagAdvanced)
