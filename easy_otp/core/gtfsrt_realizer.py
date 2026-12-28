@@ -101,10 +101,32 @@ class StaticIndex:
     all_stop_ids: set[str]
 
 
+def _interpolate_blank_stop_times(stops: list[tuple]) -> None:
+    """Fill a sorted trip in place, using the same stop-count spacing as family_a (FA-19)."""
+    previous = -1
+    start = 0
+    for i, (_, _, arrival, departure) in enumerate(stops):
+        if arrival is None:
+            continue
+        if previous == -1:
+            start = arrival  # Leading blanks clamp to the first arrival.
+        for j in range(previous + 1, i):
+            seq, stop_id, _, _ = stops[j]
+            time = round(start + (arrival - start) * (j - previous) / (i - previous))
+            stops[j] = (seq, stop_id, time, time)
+        previous, start = i, departure
+
+    # Trailing blanks use the last departure, or zero for an entirely untimed trip.
+    for j in range(previous + 1, len(stops)):
+        seq, stop_id, _, _ = stops[j]
+        stops[j] = (seq, stop_id, start, start)
+
+
 def load_static_index(gtfs_zip_path: str) -> StaticIndex:
     """Parse trips.txt and stop_times.txt from the static GTFS zip."""
     trip_route: dict[str, tuple[str, str]] = {}
     trip_stops_raw: dict[str, list] = defaultdict(list)
+    trips_with_blanks: set[str] = set()
     stop_map: dict[tuple[str, int], tuple[str, int, int]] = {}
 
     with zipfile.ZipFile(gtfs_zip_path) as zf:
@@ -122,27 +144,28 @@ def load_static_index(gtfs_zip_path: str) -> StaticIndex:
                 trip_id = row["trip_id"]
                 seq = int(row.get("stop_sequence", 0))
                 stop_id = row.get("stop_id", "")
-                # KNOWN DIVERGENCE from tools/family_a_reconstruction (FA-19, 2026-07-30): an
-                # empty string is falsy, so a blank arrival_time AND departure_time falls through
-                # to "0:0:0" here - midnight. Blanks at non-timepoint stops are legal GTFS the
-                # consumer is meant to interpolate, and reading them as zero makes rebuild_stop_times
-                # below book the NEXT timepoint's absolute clock time as a travel duration
-                # (measured on Bucharest's feed: rows reaching 141 hours). family_a fixed this in
-                # build_gtfs.interpolate_blank_stop_times; this copy has NOT been fixed yet.
-                arr_raw = row.get("arrival_time") or row.get("departure_time") or "0:0:0"
-                dep_raw = row.get("departure_time") or row.get("arrival_time") or "0:0:0"
-                arr_sec = parse_gtfs_time(arr_raw)
-                dep_sec = parse_gtfs_time(dep_raw)
+                arr_raw = (row.get("arrival_time") or "").strip()
+                dep_raw = (row.get("departure_time") or "").strip()
+                if arr_raw or dep_raw:
+                    arr_sec = parse_gtfs_time(arr_raw or dep_raw)
+                    dep_sec = parse_gtfs_time(dep_raw or arr_raw)
+                else:
+                    # Preserve a missing time separately from a real 00:00:00.
+                    arr_sec = dep_sec = None
+                    trips_with_blanks.add(trip_id)
                 trip_stops_raw[trip_id].append((seq, stop_id, arr_sec, dep_sec))
-                stop_map[(trip_id, seq)] = (stop_id, arr_sec, dep_sec)
 
         all_route_ids = _read_zip_column(zf, "routes.txt", "route_id")
         all_stop_ids = _read_zip_column(zf, "stops.txt", "stop_id")
 
-    trip_stops = {
-        tid: sorted(stops, key=lambda x: x[0])
-        for tid, stops in trip_stops_raw.items()
-    }
+    trip_stops = {}
+    for tid, stops in trip_stops_raw.items():
+        stops.sort(key=lambda x: x[0])
+        if tid in trips_with_blanks:
+            _interpolate_blank_stop_times(stops)
+        trip_stops[tid] = stops
+        for seq, stop_id, arr_sec, dep_sec in stops:
+            stop_map[(tid, seq)] = (stop_id, arr_sec, dep_sec)
 
     return StaticIndex(
         trip_route=trip_route,
