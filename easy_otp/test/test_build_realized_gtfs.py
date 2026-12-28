@@ -212,6 +212,57 @@ def test_load_static_index(tmp_path):
     assert dep == parse_gtfs_time("08:11:00")
 
 
+def test_blank_stop_times_interpolated_before_rebuild(tmp_path):
+    # Unsorted, non-consecutive sequences. Spread the two blanks between A's
+    # departure and D's arrival, preserving dwell at both ends and hours >= 24.
+    path = _make_gtfs_zip(
+        tmp_path,
+        trip_rows=[{"trip_id": "t1", "route_id": "R1", "direction_id": "0"}],
+        stop_times_rows=[
+            {"trip_id": "t1", "stop_sequence": 50, "stop_id": "C"},
+            {"trip_id": "t1", "stop_sequence": 10, "stop_id": "A",
+             "arrival_time": "23:57:00", "departure_time": "23:58:00"},
+            {"trip_id": "t1", "stop_sequence": 60, "stop_id": "D",
+             "arrival_time": "24:04:00", "departure_time": "24:05:00"},
+            {"trip_id": "t1", "stop_sequence": 20, "stop_id": "B"},
+        ],
+    )
+    index = load_static_index(path)
+    expected = [
+        (10, "A", 86220, 86280),
+        (20, "B", 86400, 86400),
+        (50, "C", 86520, 86520),
+        (60, "D", 86640, 86700),
+    ]
+    assert index.trip_stops["t1"] == expected
+    assert index.stop_map == {("t1", seq): (sid, arr, dep) for seq, sid, arr, dep in expected}
+    corrections, _, _ = rebuild_stop_times(index, {})
+    assert corrections == {("t1", seq): (arr, dep) for seq, _, arr, dep in expected}
+
+
+@pytest.mark.parametrize("times, expected", [
+    # Actual midnight and one-sided times are valid anchors.
+    ([("", "00:00:00"), ("", ""), ("00:01:00", "")], [(0, 0), (30, 30), (60, 60)]),
+    # Clamp leading and trailing blanks to the closest arrival or departure.
+    ([("", ""), ("08:00:00", "08:01:00"), ("", "")],
+     [(28800, 28800), (28800, 28860), (28860, 28860)]),
+    # Without a single anchor, preserve the existing zero fallback.
+    ([("", ""), ("", "")], [(0, 0), (0, 0)]),
+])
+def test_blank_stop_time_anchors(tmp_path, times, expected):
+    path = _make_gtfs_zip(
+        tmp_path,
+        trip_rows=[{"trip_id": "t1", "route_id": "R1", "direction_id": "0"}],
+        stop_times_rows=[
+            {"trip_id": "t1", "stop_sequence": seq, "stop_id": str(seq),
+             "arrival_time": arr, "departure_time": dep}
+            for seq, (arr, dep) in enumerate(times, start=1)
+        ],
+    )
+    index = load_static_index(path)
+    assert [(arr, dep) for _, _, arr, dep in index.trip_stops["t1"]] == expected
+
+
 # ---------------------------------------------------------------------------
 # load_static_indices (RT3-2 — multi-file static merge)
 # ---------------------------------------------------------------------------
