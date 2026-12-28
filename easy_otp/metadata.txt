@@ -33,7 +33,7 @@ about=Automates temporal accessibility analysis for public transport using
     Setup: DownloadJre (Eclipse Temurin 8 + OTP 1.5.0 jar, SHA-256
     verified), DownloadTransitData (Geofabrik OSM + Transitland GTFS),
     TestOtpServer.
-version=0.7.1
+version=0.7.2
 author=Michal Kaczorowski
 email=michal.kaczorowsx@gmail.com
 license=GPL-3.0-or-later
@@ -47,7 +47,13 @@ tags=accessibility,otp,opentripplanner,transit,gtfs,isochrone,public transport,t
 homepage=https://github.com/GISBoost/easy-OTP
 repository=https://github.com/GISBoost/easy-OTP
 tracker=https://github.com/GISBoost/easy-OTP/issues
-changelog=0.7.1
+changelog=0.7.2
+    * fix: Build realized GTFS interpolates blank stop_times instead of reading
+      them as midnight, which produced trips lasting hundreds of hours (#43,
+      thanks @Debykyl88).
+    * fix: a warning names the GTFS calendar window when the analysis date is
+      outside it.
+    0.7.1
     * fix: all algorithms default the OTP jar to the path saved by Setup
       (Download Java 8 JRE and OpenTripPlanner Jar); Test OTP server no longer
       requires picking the jar by hand.
